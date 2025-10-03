@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  phone        String   @unique
+  name         String?
+  driverLicense String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  role         Role     @default(USER)
+  bookings     Booking[]
+}
+
+model Trailer {
+  id           String   @id @default(cuid())
+  title        String
+  vin          String?  @unique
+  regNumber    String?
+  capacityKg   Int      // 1200
+  volumeM3     Float    // 19
+  massKg       Int      // 485 (tare)
+  gvwKg        Int      // 1685 (approx)
+  lengthMm     Int      // 6760
+  widthMm      Int      // 2040
+  heightMm     Int      // 2700
+  status       TrailerStatus @default(AVAILABLE)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  bookings     Booking[]
+}
+
+model Booking {
+  id           String   @id @default(cuid())
+  userId       String
+  trailerId    String
+  status       BookingStatus @default(PENDING)
+  startAt      DateTime
+  endAt        DateTime
+  priceRub     Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id])
+  trailer      Trailer  @relation(fields: [trailerId], references: [id])
+  rental       Rental?
+  inspections  Inspection[]
+}
+
+model Rental {
+  id           String   @id @default(cuid())
+  bookingId    String   @unique
+  startedAt    DateTime
+  finishedAt   DateTime?
+  totalPriceRub Int
+  depositRub   Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  booking      Booking  @relation(fields: [bookingId], references: [id])
+}
+
+model Inspection {
+  id           String   @id @default(cuid())
+  bookingId    String
+  type         InspectionType // BEFORE or AFTER
+  mediaUrls    String[]
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  booking      Booking  @relation(fields: [bookingId], references: [id])
+}
+
+enum Role {
+  USER
+  SUPPORT
+  ADMIN
+}
+
+enum TrailerStatus {
+  AVAILABLE
+  MAINTENANCE
+  LOCKED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum InspectionType {
+  BEFORE
+  AFTER
+}

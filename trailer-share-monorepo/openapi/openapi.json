@@ -1,0 +1,69 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Trailer API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/trailers": {
+      "get": {
+        "summary": "List trailers",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/bookings": {
+      "post": {
+        "summary": "Create booking",
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/inspections/{bookingId}/before": {
+      "post": {
+        "summary": "Upload before inspection",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/payments/sbp/session": {
+      "post": {
+        "summary": "Create SBP payment session",
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/documents/offer/accept": {
+      "post": {
+        "summary": "Accept offer (SES)",
+        "responses": {
+          "201": {
+            "description": "Accepted"
+          }
+        }
+      }
+    }
+  }
+}
